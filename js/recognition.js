@@ -158,19 +158,30 @@ function nextImage(answer) {
 function finishRecognition() {
 
     // Save all responses to Firebase
-db.collection("participants").add({
+    db.collection("participants").add({
 
-    participantID: participantData.participantID,
+        participantID: participantData.participantID,
+        age: participantData.age,
+        gender: participantData.gender,
+        completedAt: new Date().toLocaleString(),
+        responses: responses
 
-    age: participantData.age,
+    })
+    .then(() => {
 
-    gender: participantData.gender,
+        alert("Recognition Phase Completed!");
 
-    completedAt: new Date().toLocaleString(),
+        window.location.href = "thankyou.html";
 
-    responses: responses
+    })
+    .catch((error) => {
 
-})
+        console.error(error);
+        alert("Error saving data!");
+
+    });
+
+}
 .then(function () {
 
     console.log("Responses saved to Firebase");
