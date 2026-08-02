@@ -25,6 +25,6 @@ function startTest() {
         JSON.stringify(participantData)
     );
 
-    window.location.href = "memorization.html";
+    window.location.href = "instructions.html";
 
 }
