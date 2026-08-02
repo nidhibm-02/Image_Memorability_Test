@@ -86,6 +86,7 @@ const participantData =
     JSON.parse(localStorage.getItem("participantData"));
 
 const image = document.getElementById("recognitionImage");
+console.log(image);
 const counter = document.getElementById("imageCounter");
 const progressBar = document.getElementById("progressBar");
 
@@ -93,6 +94,9 @@ const yesBtn = document.getElementById("yesBtn");
 const noBtn = document.getElementById("noBtn");
 
 function showImage() {
+
+    console.log("Current Image:", currentImage);
+    console.log("Image Path:", shuffledRecognitionImages[currentImage]);
 
     image.src = shuffledRecognitionImages[currentImage];
 
@@ -157,42 +161,7 @@ function nextImage(answer) {
 
 function finishRecognition() {
 
-    // Save all responses to Firebase
-    db.collection("participants").add({
-
-        participantID: participantData.participantID,
-        age: participantData.age,
-        gender: participantData.gender,
-        completedAt: new Date().toLocaleString(),
-        responses: responses
-
-    })
-    .then(() => {
-
-        alert("Recognition Phase Completed!");
-
-        window.location.href = "thankyou.html";
-
-    })
-    .catch((error) => {
-
-        console.error(error);
-        alert("Error saving data!");
-
-    });
-
-}
-.then(function () {
-
-    console.log("Responses saved to Firebase");
-
-})
-.catch(function (error) {
-
-    console.error("Error saving responses:", error);
-
-});
-
+    // Create CSV
     let csv =
     "ParticipantID,Age,Gender,Category,SubCategory,ImageType,Image,Response,Correct,ReactionTime(ms),Timestamp\n";
 
@@ -202,25 +171,47 @@ function finishRecognition() {
 
     });
 
-    const blob = new Blob([csv], {
-        type: "text/csv"
+    // Save to Firebase
+    db.collection("participants").add({
+
+        participantID: participantData.participantID,
+        age: participantData.age,
+        gender: participantData.gender,
+        completedAt: new Date().toLocaleString(),
+        responses: responses
+
+    })
+    .then(function () {
+
+        console.log("Responses saved to Firebase");
+
+        // Download CSV
+        const blob = new Blob([csv], {
+            type: "text/csv"
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.download = "Recognition_Responses.csv";
+        a.click();
+
+        URL.revokeObjectURL(url);
+
+        alert("Recognition Phase Completed!");
+
+        window.location.href = "thankyou.html";
+
+    })
+    .catch(function (error) {
+
+        console.error("Error saving responses:", error);
+
+        alert("Error saving data to Firebase.");
+
     });
-
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-
-    a.href = url;
-
-    a.download = "Recognition_Responses.csv";
-
-    a.click();
-
-    URL.revokeObjectURL(url);
-
-    alert("Recognition Phase Completed!");
-
-    window.location.href = "thankyou.html";
 
 }
 
