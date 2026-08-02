@@ -157,6 +157,31 @@ function nextImage(answer) {
 
 function finishRecognition() {
 
+    // Save all responses to Firebase
+db.collection("participants").add({
+
+    participantID: participantData.participantID,
+
+    age: participantData.age,
+
+    gender: participantData.gender,
+
+    completedAt: new Date().toLocaleString(),
+
+    responses: responses
+
+})
+.then(function () {
+
+    console.log("Responses saved to Firebase");
+
+})
+.catch(function (error) {
+
+    console.error("Error saving responses:", error);
+
+});
+
     let csv =
     "ParticipantID,Age,Gender,Category,SubCategory,ImageType,Image,Response,Correct,ReactionTime(ms),Timestamp\n";
 
